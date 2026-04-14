@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PerfumeLux FINAL BOSS MAX</title>
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<nav>
+<h3>🌸 PerfumeLux MAX</h3>
+<div class="nav-links">
+<a onclick="showPage('home')">Home</a>
+<a onclick="showPage('shop')">Shop</a>
+<a onclick="showPage('best')">Best Seller</a>
+<a onclick="showPage('about')">About</a>
+<a onclick="showPage('contact')">Contact</a>
+
+<button onclick="currentFilter='all';render()">All</button>
+<button onclick="currentFilter='men';render()">Men</button>
+<button onclick="currentFilter='women';render()">Women</button>
+<button onclick="toggleDark()">🌙</button>
+<button onclick="toggleCart()">🛒 <span id="count">0</span></button>
+<button onclick="openLogin()">Login</button>
+<button onclick="openTrack()">Track</button>
+<button onclick="openCheckout()">Checkout</button>
+</div>
+</nav>
+
+<!-- HOME -->
+<div class="hero page active" id="home">
+<div class="hero-box">
+<h1>FINAL BOSS PERFUME STORE</h1>
+<p>Luxury Collection</p>
+<button onclick="showPage('shop')">Shop Now</button>
+</div>
+</div>
+
+<!-- SHOP -->
+<div class="page" id="shop">
+<h2>🔥 Collection</h2>
+
+<input id="search" placeholder="Search..." onkeyup="filter()">
+
+<br><br>
+
+<select onchange="currentSort=this.value;render()">
+<option value="default">Sort</option>
+<option value="low">Murah → Mahal</option>
+<option value="high">Mahal → Murah</option>
+</select>
+
+<div class="container" id="list"></div>
+</div>
+
+<!-- BEST -->
+<div class="page" id="best">
+<h2>⭐ Best Seller</h2>
+<div class="container">
+<div class="card"><img src="https://fimgs.net/mdimg/perfume/375x500.31861.jpg"><div class="card-content"><h3>Dior Sauvage</h3></div></div>
+<div class="card"><img src="https://fimgs.net/mdimg/perfume/375x500.108.jpg"><div class="card-content"><h3>Chanel No.5</h3></div></div>
+<div class="card"><img src="https://fimgs.net/mdimg/perfume/375x500.16657.jpg"><div class="card-content"><h3>Versace Eros</h3></div></div>
+</div>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="about">
+<h2>About Us</h2>
+<p>PerfumeLux adalah kedai perfume premium...</p>
+</div>
+
+<!-- CONTACT -->
+<div class="page" id="contact">
+<h2>Contact</h2>
+<p>Email: perfumelux@gmail.com</p>
+</div>
+
+<!-- CART -->
+<div class="cart" id="cartBox">
+<h4>Cart</h4>
+<ul id="cartList"></ul>
+<p>Total: RM <span id="total">0</span></p>
+</div>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+<div class="login-box">
+<h3>Login</h3>
+<input id="username" placeholder="Name"><br><br>
+<button onclick="login()">Login</button><br><br>
+<button onclick="closeLogin()">Close</button>
+</div>
+</div>
+
+<!-- TRACK -->
+<div class="track" id="track">
+<div class="track-box">
+<h3>Track Order</h3>
+<p id="trackText">No order yet</p><br>
+<button onclick="closeTrack()">Close</button>
+</div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="checkout" id="checkout">
+<div class="checkout-box">
+<h3>Checkout</h3>
+<input id="promo" placeholder="Promo code"><br><br>
+<button onclick="applyPromo()">Apply</button><br><br>
+<p>Total: RM <span id="finalTotal"></span></p>
+<button onclick="pay()">Pay Now</button><br><br>
+<button onclick="closeCheckout()">Close</button>
+</div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,148 @@
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+window.scrollTo(0,0);
+}
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let currentFilter="all";
+let currentSort="default";
+let discount=0;
+
+let products=[
+{name:"Dior Sauvage",price:180,cat:"men",img:"https://fimgs.net/mdimg/perfume/375x500.31861.jpg"},
+{name:"Chanel No.5",price:250,cat:"women",img:"https://fimgs.net/mdimg/perfume/375x500.108.jpg"},
+{name:"Gucci Bloom",price:210,cat:"women",img:"https://fimgs.net/mdimg/perfume/375x500.43915.jpg"},
+{name:"YSL Libre",price:230,cat:"women",img:"https://fimgs.net/mdimg/perfume/375x500.56077.jpg"},
+{name:"Versace Eros",price:190,cat:"men",img:"https://fimgs.net/mdimg/perfume/375x500.16657.jpg"},
+{name:"Tom Ford Black Orchid",price:300,cat:"unisex",img:"https://fimgs.net/mdimg/perfume/375x500.1018.jpg"},
+{name:"Armani Code",price:170,cat:"men",img:"https://fimgs.net/mdimg/perfume/375x500.111.jpg"},
+{name:"Burberry Her",price:200,cat:"women",img:"https://fimgs.net/mdimg/perfume/375x500.50796.jpg"},
+{name:"Dolce & Gabbana Light Blue",price:160,cat:"women",img:"https://fimgs.net/mdimg/perfume/375x500.1068.jpg"},
+{name:"Marc Jacobs Daisy",price:150,cat:"women",img:"https://fimgs.net/mdimg/perfume/375x500.1195.jpg"},
+{name:"Bleu de Chanel",price:240,cat:"men",img:"https://fimgs.net/mdimg/perfume/375x500.9099.jpg"},
+{name:"Paco Rabanne 1 Million",price:210,cat:"men",img:"https://fimgs.net/mdimg/perfume/375x500.6953.jpg"}
+];
+
+function render(){
+let list=document.getElementById("list");
+if(!list) return;
+list.innerHTML="";
+
+let filtered = products.filter(p=> currentFilter==="all" || p.cat===currentFilter);
+
+if(currentSort==="low") filtered.sort((a,b)=>a.price-b.price);
+if(currentSort==="high") filtered.sort((a,b)=>b.price-a.price);
+
+filtered.forEach((p,i)=>{
+list.innerHTML+=`
+<div class="card" onclick="addCart(${products.indexOf(p)})">
+<div class="badge">${p.cat}</div>
+<img src="${p.img}">
+<div class="card-content">
+<h3>${p.name}</h3>
+<p class="price">RM ${p.price}</p>
+</div>
+</div>`;
+});
+}
+
+function addCart(i){
+let item=cart.find(c=>c.name===products[i].name);
+if(item){item.qty++;}else{cart.push({...products[i],qty:1});}
+localStorage.setItem("cart",JSON.stringify(cart));
+updateCart();
+}
+
+function updateCart(){
+document.getElementById("count").innerText=cart.reduce((a,b)=>a+b.qty,0);
+let list=document.getElementById("cartList");
+if(!list) return;
+
+list.innerHTML="";
+let total=0;
+
+cart.forEach(c=>{
+list.innerHTML+=`<li>${c.name} (${c.qty}) - RM ${c.price*c.qty}</li>`;
+total+=c.price*c.qty;
+});
+
+document.getElementById("total").innerText=total;
+}
+
+function openLogin(){document.getElementById("login").style.display="flex";}
+function closeLogin(){document.getElementById("login").style.display="none";}
+function login(){
+let name=document.getElementById("username").value;
+if(!name){alert("Enter name");return;}
+localStorage.setItem("user",name);
+alert("Welcome "+name);
+closeLogin();
+}
+
+function openTrack(){
+document.getElementById("track").style.display="flex";
+let order=JSON.parse(localStorage.getItem("order"));
+document.getElementById("trackText").innerText=order?"Status: "+order.status:"No order yet";
+}
+function closeTrack(){document.getElementById("track").style.display="none";}
+
+function openCheckout(){
+document.getElementById("checkout").style.display="flex";
+let total=cart.reduce((a,b)=>a+(b.price*b.qty),0);
+document.getElementById("finalTotal").innerText=total;
+}
+function closeCheckout(){document.getElementById("checkout").style.display="none";}
+
+function applyPromo(){
+let code=document.getElementById("promo").value;
+if(code==="SALE10") discount=0.1;
+else if(code==="SALE20") discount=0.2;
+else{alert("Invalid");return;}
+
+let total=cart.reduce((a,b)=>a+(b.price*b.qty),0);
+total=total-(total*discount);
+document.getElementById("finalTotal").innerText=total;
+}
+
+function pay(){
+let total=cart.reduce((a,b)=>a+(b.price*b.qty),0);
+total=total-(total*discount);
+
+let orderData={total:total,status:"Processing"};
+localStorage.setItem("order",JSON.stringify(orderData));
+
+setTimeout(()=>{let o=JSON.parse(localStorage.getItem("order"));o.status="Shipped";localStorage.setItem("order",JSON.stringify(o));},5000);
+setTimeout(()=>{let o=JSON.parse(localStorage.getItem("order"));o.status="Out for Delivery";localStorage.setItem("order",JSON.stringify(o));},10000);
+setTimeout(()=>{let o=JSON.parse(localStorage.getItem("order"));o.status="Delivered";localStorage.setItem("order",JSON.stringify(o));},15000);
+
+alert("Paid RM "+total);
+cart=[];
+localStorage.removeItem("cart");
+updateCart();
+closeCheckout();
+}
+
+function toggleDark(){document.body.classList.toggle("dark");}
+
+function toggleCart(){
+let c=document.getElementById("cartBox");
+c.style.display=c.style.display==="block"?"none":"block";
+}
+
+function filter(){
+let val=document.getElementById("search").value.toLowerCase();
+document.querySelectorAll(".card").forEach(c=>{
+c.style.display=c.innerText.toLowerCase().includes(val)?"block":"none";
+});
+}
+
+setInterval(()=>{
+let order=JSON.parse(localStorage.getItem("order"));
+if(order && document.getElementById("track").style.display==="flex"){
+document.getElementById("trackText").innerText="Status: "+order.status;
+}
+},1000);
+
+render();
+updateCart();
